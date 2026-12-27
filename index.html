@@ -8,7 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lobster+Two:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+  
   <style>
     :root {
       --bg: #2a1f36;
@@ -23,7 +24,7 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+      font-family: -apple-system, BlinkMacSystemFont, "Courier Prime", Roboto, monospace;
     }
 
     body {
@@ -256,95 +257,109 @@
       btn.style.color = '#9aa0a6';
     }
 
+// SECRET BIRTHDAY INSTRUMENTAL
 
-    // SECRET BIRTHDAY INSTRUMENTAL
+let audioContext = null;
+let musicStarted = false;
+let birthdayLoop = null;
 
-    let audioContext = null;
-    let musicStarted = false;
+async function playBirthdayTune() {
 
-    async function playBirthdayTune() {
+  if (musicStarted) return;
 
-      if (musicStarted) return;
+  try {
 
-      try {
-
-        if (!audioContext) {
-          audioContext = new (
-            window.AudioContext ||
-            window.webkitAudioContext
-          )();
-        }
-
-        if (audioContext.state === "suspended") {
-          await audioContext.resume();
-        }
-
-        musicStarted = true;
-
-        const notes = [
-          ["G4", 0.25], ["G4", 0.25], ["A4", 0.5],
-          ["G4", 0.5], ["C5", 0.5], ["B4", 0.8],
-
-          ["G4", 0.25], ["G4", 0.25], ["A4", 0.5],
-          ["G4", 0.5], ["D5", 0.5], ["C5", 0.8],
-
-          ["G4", 0.25], ["G4", 0.25], ["G5", 0.5],
-          ["E5", 0.5], ["C5", 0.5], ["B4", 0.5],
-          ["A4", 0.8],
-
-          ["F5", 0.25], ["F5", 0.25], ["E5", 0.5],
-          ["C5", 0.5], ["D5", 0.5], ["C5", 1]
-        ];
-
-        const frequencies = {
-          G4: 392,
-          A4: 440,
-          B4: 493.88,
-          C5: 523.25,
-          D5: 587.33,
-          E5: 659.25,
-          F5: 698.46,
-          G5: 783.99
-        };
-
-        let startTime = audioContext.currentTime + 0.1;
-
-        notes.forEach(([note, duration]) => {
-
-          const oscillator = audioContext.createOscillator();
-          const gain = audioContext.createGain();
-
-          oscillator.type = "triangle";
-          oscillator.frequency.value = frequencies[note];
-
-          gain.gain.setValueAtTime(0.0001, startTime);
-
-          gain.gain.exponentialRampToValueAtTime(
-            0.035,
-            startTime + 0.025
-          );
-
-          gain.gain.exponentialRampToValueAtTime(
-            0.0001,
-            startTime + duration * 0.9
-          );
-
-          oscillator.connect(gain);
-          gain.connect(audioContext.destination);
-
-          oscillator.start(startTime);
-          oscillator.stop(startTime + duration);
-
-          startTime += duration + 0.06;
-
-        });
-
-      } catch (error) {
-        console.log("Birthday music could not start:", error);
-      }
-
+    if (!audioContext) {
+      audioContext = new (
+        window.AudioContext ||
+        window.webkitAudioContext
+      )();
     }
 
+    if (audioContext.state === "suspended") {
+      await audioContext.resume();
+    }
+
+    musicStarted = true;
+
+    const notes = [
+      ["G4", 0.25], ["G4", 0.25], ["A4", 0.5],
+      ["G4", 0.5], ["C5", 0.5], ["B4", 0.8],
+
+      ["G4", 0.25], ["G4", 0.25], ["A4", 0.5],
+      ["G4", 0.5], ["D5", 0.5], ["C5", 0.8],
+
+      ["G4", 0.25], ["G4", 0.25], ["G5", 0.5],
+      ["E5", 0.5], ["C5", 0.5], ["B4", 0.5],
+      ["A4", 0.8],
+
+      ["F5", 0.25], ["F5", 0.25], ["E5", 0.5],
+      ["C5", 0.5], ["D5", 0.5], ["C5", 1]
+    ];
+
+    const frequencies = {
+      G4: 392,
+      A4: 440,
+      B4: 493.88,
+      C5: 523.25,
+      D5: 587.33,
+      E5: 659.25,
+      F5: 698.46,
+      G5: 783.99
+    };
+
+    const playOnce = () => {
+
+      let startTime = audioContext.currentTime + 0.1;
+
+      notes.forEach(([note, duration]) => {
+
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        oscillator.type = "triangle";
+        oscillator.frequency.value = frequencies[note];
+
+        gain.gain.setValueAtTime(0.0001, startTime);
+
+        gain.gain.exponentialRampToValueAtTime(
+          0.035,
+          startTime + 0.025
+        );
+
+        gain.gain.exponentialRampToValueAtTime(
+          0.0001,
+          startTime + duration * 0.9
+        );
+
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+
+        oscillator.start(startTime);
+        oscillator.stop(startTime + duration);
+
+        startTime += duration + 0.06;
+
+      });
+
+      return startTime - audioContext.currentTime;
+    };
+
+    const playLoop = () => {
+      const duration = playOnce();
+
+      birthdayLoop = setTimeout(
+        playLoop,
+        (duration + 0.5) * 1000
+      );
+    };
+
+    playLoop();
+
+  } catch (error) {
+    console.log("Birthday music could not start:", error);
+  }
+}
 
     // AUTOMATIC START + BROWSER AUTOPLAY FALLBACK
 
@@ -372,4 +387,3 @@
 
 </body>
 </html>
-```
